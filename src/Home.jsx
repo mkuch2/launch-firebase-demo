@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { doc, addDoc } from "firebase/firestore";
+import { db } from "../firebase";
 
 export default function Home() {
   const [selectedOption, setSelectedOption] = useState(null);
@@ -13,9 +14,19 @@ export default function Home() {
     setSelectedOption(e.target.value);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
+    try {
+      await addDoc(doc(db, "responses"), {
+        name: name,
+        answer: selectedOption,
+      });
+    } catch (e) {
+      console.error("Error adding response to database: " + (e.message ?? ""));
+    }
   };
+
   return (
     <div>
       <h1>Would you rather eat bacon or eggs</h1>

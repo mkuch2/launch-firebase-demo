@@ -1,10 +1,25 @@
 import { useState, useEffect } from "react";
-import { collection, addDoc } from "firebase/firestore";
+import { collection, addDoc, getDocs } from "firebase/firestore";
 import { db } from "../firebase";
+import Response from "./components/Response";
 
 export default function Home() {
   const [selectedOption, setSelectedOption] = useState(null);
   const [name, setName] = useState("");
+  const [responses, setResponses] = useState([]);
+
+  useEffect(() => {
+    const fetchResponses = async () => {
+      try {
+        const snapshot = await getDocs(collection(db, "responses"));
+        setResponses(snapshot.docs.map((d) => d.data()));
+      } catch (e) {
+        console.error("Error fetching responses: " + (e.message ?? ""));
+      }
+    };
+
+    fetchResponses();
+  }, []);
 
   const handleNameChange = (e) => {
     setName(e.target.value);
@@ -58,6 +73,12 @@ export default function Home() {
         </label>
         <button type="submit">Submit</button>
       </form>
+
+      <div className="responses-container">
+        {responses.map((r) => (
+          <Response name={r.name} response={r.response} />
+        ))}
+      </div>
     </div>
   );
 }

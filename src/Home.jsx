@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { collection, addDoc, getDocs } from "firebase/firestore";
+import { collection, addDoc, getDocs, setDoc, doc } from "firebase/firestore";
 import { db } from "../firebase";
 import Response from "./components/Response";
 
@@ -12,7 +12,7 @@ export default function Home() {
     const fetchResponses = async () => {
       try {
         const snapshot = await getDocs(collection(db, "responses"));
-        setResponses(snapshot.docs.map((d) => d.data()));
+        setResponses(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })));
       } catch (e) {
         console.error("Error fetching responses: " + (e.message ?? ""));
       }
@@ -29,6 +29,26 @@ export default function Home() {
     setSelectedOption(e.target.value);
   };
 
+  const handleLike = async (responseId, likes = 0) => {
+    try {
+      await setDoc(
+        doc(db, "responses", responseId),
+        { likes: likes + 1 },
+        { merge: true },
+      );
+
+      setResponses((currentResponses) =>
+        currentResponses.map((response) =>
+          response.id === responseId
+            ? { ...response, likes: (response.likes ?? 0) + 1 }
+            : response,
+        ),
+      );
+    } catch (e) {
+      console.error("Error adding like to response: " + (e.message ?? ""));
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -36,6 +56,7 @@ export default function Home() {
       await addDoc(collection(db, "responses"), {
         name: name,
         response: selectedOption,
+        likes: 0,
       });
     } catch (e) {
       console.error("Error adding response to database: " + (e.message ?? ""));
@@ -76,7 +97,13 @@ export default function Home() {
 
       <div className="responses-container">
         {responses.map((r) => (
-          <Response name={r.name} response={r.response} />
+          <Response
+            key={r.id}
+            name={r.name}
+            response={r.response}
+            likes={r.likes ?? 0}
+            handleLike={() => handleLike(r.id, r.likes ?? 0)}
+          />
         ))}
       </div>
     </div>

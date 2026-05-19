@@ -1,4 +1,4 @@
-export default function Response({ name, response }) {
+export default function Response({ name, response, likes, handleLike }) {
   return (
     <div
       container="response-display"
@@ -20,6 +20,8 @@ export default function Response({ name, response }) {
         {name}
       </p>
       <p style={{ margin: 0 }}>{response}</p>
+      <p style={{ margin: 0 }}>Likes: {likes}</p>
+      <button onClick={handleLike}>Like</button>
     </div>
   );
 }

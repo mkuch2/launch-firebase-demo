@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { doc, addDoc } from "firebase/firestore";
+import { collection, addDoc } from "firebase/firestore";
 import { db } from "../firebase";
 
 export default function Home() {
@@ -18,12 +18,15 @@ export default function Home() {
     e.preventDefault();
 
     try {
-      await addDoc(doc(db, "responses"), {
+      await addDoc(collection(db, "responses"), {
         name: name,
-        answer: selectedOption,
+        response: selectedOption,
       });
     } catch (e) {
       console.error("Error adding response to database: " + (e.message ?? ""));
+    } finally {
+      setName("");
+      setSelectedOption(null);
     }
   };
 
@@ -53,6 +56,7 @@ export default function Home() {
           ></input>
           Eggs
         </label>
+        <button type="submit">Submit</button>
       </form>
     </div>
   );

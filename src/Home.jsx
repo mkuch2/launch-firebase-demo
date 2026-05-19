@@ -21,7 +21,7 @@ export default function Home() {
             checked={selectedOption === "bacon"}
             onChange={handleChange}
           ></input>
-          JavaScript
+          Bacon
         </label>
         <label>
           <input
